@@ -51,6 +51,8 @@ func (r *Renamer) List(ctx context.Context, date string) ([]string, error) {
 	bucket := storagex.NewBucket(r.client.Bucket(r.bucket))
 	for trial := 0; trial < 2; trial++ {
 		results = []string{}
+		// The callback cannot fail and explicitly returns nil to signal that
+		// we want to list every object.
 		err = bucket.Walk(ctx, prefix+"/", func(o *storagex.Object) error {
 			object := "gs://" + r.bucket + "/" + o.ObjectName()
 			results = append(results, object)
