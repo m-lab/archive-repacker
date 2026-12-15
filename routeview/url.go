@@ -3,7 +3,6 @@ package routeview
 import (
 	"context"
 	"fmt"
-	"io"
 	"net/url"
 	"path"
 	"strings"
@@ -56,7 +55,11 @@ func (u *URLGenerator) Next(ctx context.Context, date string) (*url.URL, error) 
 	bucket.Walk(ctx, datePrefix+"/", func(o *storagex.Object) error {
 		if strings.HasPrefix(o.LocalName(), file) {
 			result = "gs://" + u.path.Bucket() + "/" + o.ObjectName()
-			return io.EOF
+			// TODO(bassosimone): this used to return io.EOF to stop at the first
+			// match. However, Walk ignored the error, so the last match of the day
+			// won. Return nil to keep this behavior, and decide later whether the
+			// first match should win instead.
+			return nil
 		}
 		return nil
 	})
